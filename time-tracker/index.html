@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f1e9" />
+    <title>ProjectView Time Tracker</title>
+    <link rel="icon" href="/alfe_favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="../" aria-label="Back to ProjectView">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <span>Time Tracker</span>
+        </a>
+        <a class="project-link" href="../">Back to ProjectView</a>
+      </header>
+
+      <section class="timer-card" aria-labelledby="timer-title">
+        <form id="timer-form">
+          <label id="timer-title" for="activity">Current activity</label>
+          <div class="activity-row">
+            <input id="activity" name="activity" maxlength="120" autocomplete="off" placeholder="e.g. Designing the new homepage" />
+            <button class="start-button" type="submit"><span id="button-icon">▶</span><span id="button-label">Start timer</span></button>
+          </div>
+          <p id="form-message" class="form-message" role="alert"></p>
+        </form>
+        <div class="clock-area">
+          <div>
+            <p class="clock-label">Elapsed time</p>
+            <p id="clock" class="clock" aria-live="off">00:00:00</p>
+          </div>
+          <div id="running-status" class="running-status"><span></span> Ready when you are</div>
+        </div>
+      </section>
+
+      <section class="history" aria-labelledby="history-heading">
+        <div class="section-heading">
+          <div><p class="eyebrow">Your day</p><h2 id="history-heading">Today’s activity</h2></div>
+          <p id="daily-total" class="daily-total">0h 00m tracked</p>
+        </div>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">↗</div>
+          <h3>Your day starts here</h3>
+          <p>Start the timer above and your first activity will appear here.</p>
+        </div>
+        <ul id="activity-list" class="activity-list" aria-label="Tracked activities"></ul>
+      </section>
+
+      <footer><button id="clear-button" type="button">Clear history</button></footer>
+    </main>
+  </body>
+</html>

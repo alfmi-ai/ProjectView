@@ -1,0 +1,14 @@
+[Unit]
+Description=ProjectView standalone in screen session "projectview"
+
+[Service]
+Type=forking
+ExecStart=%h/.local/bin/projectview-screen.sh
+ExecStop=-/usr/bin/screen -S projectview -X quit
+RemainAfterExit=yes
+# Do not tear down the detached screen session with the service cgroup;
+# ExecStop shuts it down explicitly.
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ProjectView</title>
+    <meta name="theme-color" content="#0f172a" />
+    <script>
+      (function () {
+        var theme = 'blue';
+        try {
+          var stored = window.localStorage.getItem('projectviewTheme');
+          if (stored === 'purple') theme = stored;
+        } catch (error) {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="/alfe_favicon.ico"
+    />
+    <link rel="stylesheet" href="style.css?v=projectview-dividers-1" />
+  </head>
+  <body>
+    <div class="projectview-scale-wrapper">
+      <div id="logged-out-state" class="logged-out-state" hidden>
+        <p class="logged-out-state__message">Log in to use backlog.</p>
+        <button id="logged-out-login" type="button" class="primary">Sign Up / Log In</button>
+      </div>
+      <div class="app">
+        <main class="app__main">
+        <div class="tabs__wrapper">
+          <div class="tabs__rows">
+            <div id="sterling-tabs-row" class="tabs__row tabs__row--sterling" hidden>
+              <span id="sterling-tabs-label" class="tabs__row-label">Git Projects</span>
+              <nav
+                id="sterling-tabs"
+                class="tabs tabs--sterling"
+                aria-labelledby="sterling-tabs-label"
+                aria-label="Sterling Git project tabs"
+              ></nav>
+            </div>
+            <div id="regular-tabs-row" class="tabs__row">
+              <span id="regular-tabs-label" class="tabs__row-label">Projects</span>
+              <nav
+                id="tabs"
+                class="tabs"
+                aria-labelledby="regular-tabs-label"
+                aria-label="Project tabs"
+              ></nav>
+            </div>
+          </div>
+          <a class="tabs__import-link" href="time-tracker/">Time Tracker</a>
+          <a class="tabs__import-link" href="import/">Import JSON</a>
+          <button id="download-current-json" type="button" class="tabs__download-button">Download JSON</button>
+          <label
+            id="hide-task-id-prefix-label"
+            class="task-id-prefix-toggle"
+            for="hide-task-id-prefix"
+          >
+            <input id="hide-task-id-prefix" type="checkbox" checked />
+            Hide task ID prefix
+          </label>
+          <button
+            id="new-project"
+            type="button"
+            class="tabs__new-project primary"
+            aria-haspopup="dialog"
+            aria-controls="new-project-dialog"
+          >
+            + New Project
+          </button>
+          <button
+            id="open-settings"
+            type="button"
+            class="tabs__settings-button"
+            aria-label="Settings"
+            title="Settings"
+            aria-haspopup="dialog"
+            aria-controls="settings-dialog"
+          >
+            ⚙
+          </button>
+        </div>
+        <details id="archived-projects" class="archived-projects">
+          <summary>
+            Archived Projects
+            <span id="archived-projects-count" class="archived-projects__count"
+              >(0)</span
+            >
+          </summary>
+          <p id="archived-projects-empty" class="archived-projects__empty">
+            No archived projects.
+          </p>
+          <ul id="archived-projects-list" class="archived-projects__list"></ul>
+        </details>
+        <section class="task-panel" aria-live="polite">
+          <div class="task-panel__header">
+            <h2 id="project-title">Select a project</h2>
+            <label class="repo-link" id="project-git-repo-field" for="project-git-repo">Git repository
+              <input id="project-git-repo" type="text" placeholder="/path/to/repository" autocomplete="off" />
+            </label>
+            <div class="task-panel__actions">
+              <label class="task-sort" for="task-sort">
+                <span>Sort</span>
+                <select id="task-sort">
+                  <option value="manual">Manual</option>
+                  <option value="recent" selected>Recent</option>
+                  <option value="id">ID</option>
+                </select>
+              </label>
+              <button id="add-task" type="button">Add Task</button>
+              <button id="add-task-top" type="button">Add Task to Top</button>
+              <button id="add-divider" type="button">Add Divider</button>
+              <button id="rename-project" type="button">Rename Project</button>
+              <button id="archive-project" type="button" class="button--danger">
+                Archive Project
+              </button>
+            </div>
+          </div>
+          <div class="task-panel__body">
+            <div id="grouped-projects-selector" class="grouped-selector" hidden>
+              <details class="grouped-selector__details">
+                <summary class="grouped-selector__summary">
+                  <span class="grouped-selector__title">Projects in this view</span>
+                  <span id="grouped-projects-count" class="grouped-selector__count"></span>
+                </summary>
+                <div id="grouped-projects-options" class="grouped-selector__options"></div>
+              </details>
+            </div>
+            <table class="task-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="task-table__drag-header">
+                    <span class="sr-only">Reorder</span>
+                  </th>
+                  <th scope="col" class="col-task-id">Task ID</th>
+                  <th scope="col">Title</th>
+                  <th scope="col" class="col-done">Done</th>
+                  <th scope="col" class="task-table__actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="task-table-body"></tbody>
+            
+            </table>
+            <div class="task-panel__footer">
+              <button id="add-task-bottom" type="button" class="primary">Add Task</button>
+            </div>
+          </div>
+          <p id="status-message" role="status" aria-live="assertive"></p>
+        </section>
+      </main>
+      </div>
+      <dialog id="settings-dialog" class="modal modal--settings" aria-labelledby="settings-dialog-title">
+      <form id="settings-form" class="modal__content" method="dialog">
+        <h2 id="settings-dialog-title">Settings</h2>
+        <label class="modal__label" for="theme-select">Theme</label>
+        <select id="theme-select">
+          <option value="blue">Blue</option>
+          <option value="purple">Purple</option>
+        </select>
+        <p class="settings-hint">Your theme is saved and applied again on reload.</p>
+        <div class="modal__actions">
+          <button type="submit" class="primary">Done</button>
+        </div>
+      </form>
+      </dialog>
+      <dialog id="new-project-dialog" class="modal" aria-labelledby="new-project-dialog-title">
+      <form id="new-project-form" class="modal__content" method="dialog">
+        <h2 id="new-project-dialog-title">Create a new project</h2>
+        <label class="modal__label" for="new-project-name">Project name</label>
+        <input
+          id="new-project-name"
+          name="projectName"
+          type="text"
+          required
+          placeholder="e.g. Project Delta"
+        />
+        <div class="modal__actions">
+          <button id="new-project-cancel" type="button">Cancel</button>
+          <button type="submit" class="primary">Create Project</button>
+        </div>
+      </form>
+      </dialog>
+      <dialog id="task-text-dialog" class="modal modal--task-text" aria-labelledby="task-text-title">
+      <form id="task-text-form" class="modal__content" method="dialog">
+        <h2 id="task-text-title">Task Text</h2>
+        <label class="modal__label" for="task-text-input">Plain text</label>
+        <textarea id="task-text-input" rows="14" aria-label="Task body text"></textarea>
+        <div class="modal__actions">
+          <button type="button" id="task-text-cancel">Cancel</button>
+          <button type="submit" class="primary">Save Text</button>
+        </div>
+      </form>
+      </dialog>
+      <dialog id="task-url-dialog" class="modal" aria-labelledby="task-url-title">
+      <form id="task-url-form" class="modal__content" method="dialog">
+        <h2 id="task-url-title">Task URL</h2>
+        <label class="modal__label" for="task-url-input">URL</label>
+        <input id="task-url-input" type="url" inputmode="url" autocomplete="url" spellcheck="false" />
+        <div class="modal__actions">
+          <button type="button" id="task-url-cancel">Cancel</button>
+          <button type="submit" class="primary">Save URL</button>
+        </div>
+      </form>
+      </dialog>
+      <dialog id="move-task-dialog" class="modal" aria-labelledby="move-task-title">
+      <form id="move-task-form" class="modal__content" method="dialog">
+        <h2 id="move-task-title">Move Task</h2>
+        <label class="modal__label" for="move-task-project">Move to project</label>
+        <select id="move-task-project" required></select>
+        <p class="settings-hint">The task gets a new task number in the destination project.</p>
+        <div class="modal__actions">
+          <button type="button" id="move-task-cancel">Cancel</button>
+          <button type="submit" class="primary">Move Task</button>
+        </div>
+      </form>
+      </dialog>
+      <dialog id="task-audit-dialog" class="modal modal--task-audit" aria-labelledby="task-audit-title">
+      <form class="modal__content" method="dialog">
+        <h2 id="task-audit-title">Task Audit</h2>
+        <div id="task-audit-content" class="task-audit"></div>
+        <div class="modal__actions">
+          <button type="submit" class="primary">Close</button>
+        </div>
+      </form>
+      </dialog>
+      <dialog id="task-detail-dialog" class="modal" aria-labelledby="task-detail-title">
+      <form id="task-detail-form" class="modal__content" method="dialog">
+        <h2 id="task-detail-title">Task Detail</h2>
+        <div class="editor-toolbar" role="toolbar" aria-label="Editor toolbar">
+          <button type="button" data-cmd="bold">Bold</button>
+          <button type="button" data-cmd="italic">Italic</button>
+          <button type="button" data-cmd="underline">Underline</button>
+          <button type="button" id="insert-image-button">Insert Image</button>
+          <input id="insert-image-input" type="file" accept="image/*" style="display:none" />
+        </div>
+        <div id="task-description-editor" class="rich-editor" contenteditable="true" aria-label="Task description editor"></div>
+        <label class="modal__label" for="task-attachments-input">Attachments</label>
+        <input id="task-attachments-input" type="file" accept="image/*" multiple />
+        <div id="task-attachments-list" class="attachments-list"></div>
+        <div class="modal__actions">
+          <button type="button" id="task-detail-cancel">Cancel</button>
+          <button type="submit" id="task-detail-save" class="primary">Save</button>
+        </div>
+      </form>
+      </dialog>
+
+            <script src="task-id-prefixes.js?v=projectview-prefixes-1" defer></script>
+            <script src="task-order.js?v=projectview-order-sync-1" defer></script>
+            <script src="app.js?v=projectview-order-sync-1" defer></script>
+    </div>
+  </body>
+</html>
